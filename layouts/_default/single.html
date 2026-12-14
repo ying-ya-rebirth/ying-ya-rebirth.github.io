@@ -1,8 +1,8 @@
 {{ define "main" }}
-<header class="inner-head"><a href="{{ .Site.Home.RelPermalink }}">Ya Ying</a><span>03 / WORDS</span></header>
+<header class="inner-head"><a href="{{ .Site.Home.RelPermalink }}">Ya Ying</a><span>01 / POSTS</span></header>
 <main class="article-page">
   <article>
-    <div class="section-no">03 / WORDS</div>
+    <div class="section-no">01 / POSTS</div>
     <h1>{{ .Title }}</h1>
     <p class="article-meta">{{ .Date.Format "2006.01.02" }}{{ with .Params.tags }}　/　{{ delimit . " · " }}{{ end }}</p>
     <div class="article-body">{{ .Content }}</div>
@@ -22,6 +22,6 @@
     </nav>
     {{ end }}
   {{ end }}
-  <footer class="article-end"><a href="{{ .Site.Home.RelPermalink }}#words">← BACK TO WORDS</a><a href="mailto:{{ .Site.Params.email }}">WRITE TO ME ↗</a></footer>
+  <footer class="article-end"><a href="{{ .Site.Home.RelPermalink }}#posts">← BACK TO POSTS</a><a href="mailto:{{ .Site.Params.email }}">WRITE TO ME ↗</a></footer>
 </main>
 {{ end }}

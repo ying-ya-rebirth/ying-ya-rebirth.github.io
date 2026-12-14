@@ -26,7 +26,7 @@
     </div>
     <p class="counter" id="counter" aria-live="polite">01 / 01</p>
     <p class="caption" id="caption">an unfinished frame.</p>
-    <nav class="room-links" aria-label="展室入口"><a href="#words">WORDS</a><a href="{{ "gallery/" | relURL }}">SKETCHES</a></nav>
+    <nav class="room-links" aria-label="展室入口"><a href="#posts">POSTS</a><a href="#notes">NOTES</a><a href="{{ "gallery/" | relURL }}">SKETCHES</a></nav>
   </section>
 
   <dialog class="art-lightbox" id="art-lightbox" aria-label="画作放大预览">
@@ -39,19 +39,51 @@
     <p class="lightbox-meta"><span id="lightbox-counter"></span><span id="lightbox-title"></span></p>
   </dialog>
 
-  <section class="words" id="words">
-    <div class="section-no">01 / INDEX</div>
-    <h2>WORDS</h2>
+  <section class="words" id="posts">
+    <span id="words" aria-hidden="true"></span>
+    <div class="section-no">01 / POSTS</div>
+    <h2>POSTS</h2>
     <ol class="post-list">
       {{ $posts := where .Site.RegularPages "Section" "post" }}
-      {{ range $index, $post := $posts.ByDate.Reverse }}
+      {{ range $index, $post := first 6 ($posts.ByDate.Reverse) }}
       <li><small>{{ printf "%02d" (add $index 1) }}</small><a href="{{ $post.RelPermalink }}">{{ $post.Title }}</a><span>{{ with $post.Params.tags }}{{ index . 0 }}{{ else }}{{ $post.Date.Format "2006.01.02" }}{{ end }}</span></li>
       {{ end }}
     </ol>
+    <a class="sketch-more" href="{{ "post/" | relURL }}">MORE →</a>
+  </section>
+
+  {{ $notes := where .Site.RegularPages "Section" "notes" }}
+  <section class="notes" id="notes">
+    <div class="section-no">02 / NOTES</div>
+    <h2>NOTES</h2>
+    {{ range first 1 ($notes.ByDate.Reverse) }}
+    {{ $note := . }}
+    {{ $noteDate := .Date | time.In "Asia/Shanghai" }}
+    <article class="note-feature">
+      <span class="note-quote-mark" aria-hidden="true">“</span>
+      <div class="note-copy">{{ .Content }}</div>
+      <time datetime="{{ $noteDate | time.Format "2006-01-02T15:04:05-07:00" }}">{{ $noteDate | time.Format "2006.01.02 · 15:04" }} GMT+8</time>
+      {{ with .Params.photos }}
+      <div class="note-media-stack" data-note-media-stack>
+        {{ range $index, $photo := . }}
+          {{ with $note.Resources.GetMatch $photo }}
+          <a class="note-polaroid{{ if eq $index 0 }} is-front{{ end }}" href="{{ .RelPermalink }}" target="_blank" rel="noopener noreferrer"{{ if ne $index 0 }} aria-hidden="true" tabindex="-1" style="--photo-index:{{ $index }}"{{ end }}>
+            <img src="{{ .RelPermalink }}" alt="{{ $note.Title }}{{ if gt (len $note.Params.photos) 1 }}，附图 {{ add $index 1 }}{{ end }}" loading="lazy" decoding="async">
+          </a>
+          {{ end }}
+        {{ end }}
+        {{ if gt (len .) 1 }}<button class="note-stack-toggle" type="button" aria-expanded="false">＋{{ sub (len .) 1 }} PHOTOS</button>{{ end }}
+      </div>
+      {{ end }}
+    </article>
+    {{ else }}
+    <p class="notes-empty">A small thought, when it arrives.</p>
+    {{ end }}
+    <a class="sketch-more" href="{{ "notes/" | relURL }}">MORE →</a>
   </section>
 
   <section class="sketches" id="sketches">
-    <div class="section-no">02 / DRAWINGS</div>
+    <div class="section-no">03 / DRAWINGS</div>
     <h2>SKETCHES</h2>
     <a class="sketch-feature" href="{{ "gallery/" | relURL }}" aria-label="进入画作档案"><img src="{{ "images/hero-original.jpg" | relURL }}" alt="蚜英的人物铅笔草稿"></a>
     <p>an unfinished frame / 001</p>

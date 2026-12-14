@@ -1,4 +1,20 @@
 (() => {
+  document.querySelectorAll('[data-note-media-stack]').forEach(stack => {
+    const toggle = stack.querySelector('.note-stack-toggle');
+    if (!toggle) return;
+    const photos = [...stack.querySelectorAll('.note-polaroid')];
+    toggle.addEventListener('click', () => {
+      const expanded = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(expanded));
+      stack.classList.toggle('is-expanded', expanded);
+      photos.slice(1).forEach(photo => {
+        photo.setAttribute('aria-hidden', String(!expanded));
+        photo.tabIndex = expanded ? 0 : -1;
+      });
+      toggle.textContent = expanded ? '− HIDE PHOTOS' : `＋${photos.length - 1} PHOTOS`;
+    });
+  });
+
   const archive = document.getElementById('archive');
   const galleryPage = document.getElementById('gallery-page');
   const sketches = document.getElementById('sketch-overview');

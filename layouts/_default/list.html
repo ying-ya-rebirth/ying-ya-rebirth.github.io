@@ -1,13 +1,36 @@
 {{ define "main" }}
 <header class="inner-head"><a href="{{ .Site.Home.RelPermalink }}">Ya Ying</a><span>01 / INDEX</span></header>
 <main class="listing-page">
-  <div class="section-no">{{ if eq .Section "post" }}01 / INDEX{{ else }}FILE / {{ upper .Title }}{{ end }}</div>
-  <h1>{{ if eq .Section "post" }}WORDS{{ else }}{{ .Title }}{{ end }}</h1>
+  <div class="section-no">{{ if eq .Section "post" }}01 / POSTS{{ else if eq .Section "notes" }}02 / NOTES{{ else }}FILE / {{ upper .Title }}{{ end }}</div>
+  <h1>{{ if eq .Section "post" }}POSTS{{ else if eq .Section "notes" }}NOTES{{ else }}{{ .Title }}{{ end }}</h1>
+  {{ if eq .Section "notes" }}<p class="notes-intro">Short thoughts, kept in one place.</p>{{ end }}
+  {{ if eq .Section "notes" }}
+  <div class="notes-archive">
+    {{ range .Pages.ByDate.Reverse }}
+    {{ $note := . }}
+    {{ $noteDate := .Date | time.In "Asia/Shanghai" }}
+    <article class="note-entry">
+      <div class="note-entry-meta"><span>Ya Ying</span><time datetime="{{ $noteDate | time.Format "2006-01-02T15:04:05-07:00" }}">{{ $noteDate | time.Format "2006-01-02 15:04" }} GMT+8</time></div>
+      <div class="note-copy">{{ .Content }}</div>
+      {{ with .Params.photos }}
+      <div class="note-photos">
+        {{ range $index, $photo := . }}
+          {{ with $note.Resources.GetMatch $photo }}
+          <figure class="note-polaroid"><a href="{{ .RelPermalink }}" target="_blank" rel="noopener noreferrer"><img src="{{ .RelPermalink }}" alt="{{ $note.Title }}{{ if gt (len $note.Params.photos) 1 }}，附图 {{ add $index 1 }}{{ end }}" loading="lazy" decoding="async"></a></figure>
+          {{ end }}
+        {{ end }}
+      </div>
+      {{ end }}
+    </article>
+    {{ end }}
+  </div>
+  {{ else }}
   <ol class="post-list">
     {{ range $index, $post := .Pages.ByDate.Reverse }}
     <li><small>{{ printf "%02d" (add $index 1) }}</small><a href="{{ $post.RelPermalink }}">{{ $post.Title }}</a><span>{{ with $post.Params.tags }}{{ index . 0 }}{{ else }}{{ $post.Date.Format "2006.01.02" }}{{ end }}</span></li>
     {{ end }}
   </ol>
-  <p class="page-return"><a href="{{ .Site.Home.RelPermalink }}#words">← BACK TO INDEX</a></p>
+  {{ end }}
+  <p class="page-return"><a href="{{ .Site.Home.RelPermalink }}{{ if eq .Section "notes" }}#notes">← BACK TO NOTES{{ else }}#posts">← BACK TO POSTS{{ end }}</a></p>
 </main>
 {{ end }}
