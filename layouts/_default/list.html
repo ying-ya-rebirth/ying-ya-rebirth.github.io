@@ -27,7 +27,7 @@
   {{ else }}
   <ol class="post-list">
     {{ range $index, $post := .Pages.ByDate.Reverse }}
-    <li><small>{{ printf "%02d" (add $index 1) }}</small><a href="{{ $post.RelPermalink }}">{{ $post.Title }}</a><span>{{ with $post.Params.tags }}{{ index . 0 }}{{ else }}{{ $post.Date.Format "2006.01.02" }}{{ end }}</span></li>
+    <li><small>{{ printf "%02d" (add $index 1) }}</small><a href="{{ $post.RelPermalink }}">{{ $post.Title }}</a><div class="post-meta">{{ with $post.Params.tags }}<span>{{ index . 0 }}</span>{{ end }}<time datetime="{{ $post.Date.Format "2006-01-02" }}">{{ $post.Date.Format "2006.01.02" }}</time></div></li>
     {{ end }}
   </ol>
   {{ end }}
